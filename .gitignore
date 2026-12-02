@@ -1,0 +1,39 @@
+# --- Kişisel imza ayarları (Team ID, paket kimliği) ---
+Config/Local.xcconfig
+
+# --- Xcode kullanıcıya özel durum ---
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+*.xccheckout
+project.xcworkspace/xcshareddata/IDEWorkspaceChecks.plist
+project.xcworkspace/xcshareddata/swiftpm/
+
+# --- Derleme çıktıları (derlenmiş uygulama depoya GİRMEZ) ---
+build/
+DerivedData/
+*.ipa
+*.app
+*.app.dSYM.zip
+*.dSYM
+*.xcarchive
+*.hmap
+
+# --- İmza ve sertifikalar ---
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.cer
+*.certSigningRequest
+
+# --- macOS / editör ---
+.DS_Store
+.AppleDouble
+.LSOverride
+*.swp
+.vscode/
+.idea/
+
+# --- Araçlar ---
+node_modules/
+__pycache__/

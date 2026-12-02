@@ -1,0 +1,11 @@
+// Kişisel imza ayarları — Local.xcconfig adıyla kopyala. Bu dosya depoya GİRMEZ.
+//
+// Team ID'ni bulmak için: Xcode → Settings → Accounts → Apple ID'ni seç →
+// ekibinin yanındaki kimlik (10 karakter).
+//
+// Not: Ekibi Xcode'un Signing & Capabilities ekranından seçersen Xcode Team ID'yi
+// project.pbxproj'a yazar ve depoya sızar. Bu yüzden burayı kullan;
+// scripts/check-secrets.sh bu sızıntıyı yakalar.
+
+LOOPOUT_BUNDLE_ID_PREFIX = com.adin
+DEVELOPMENT_TEAM = ABCDE12345

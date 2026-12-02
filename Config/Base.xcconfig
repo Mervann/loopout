@@ -1,0 +1,15 @@
+// Loopout — imza ve paket kimliği ayarları (TEK YER)
+//
+// Kendi cihazına kurmak için bu dosyayı DEĞİŞTİRME. Bunun yerine:
+//   cp Config/Local.xcconfig.example Config/Local.xcconfig
+// ve Local.xcconfig içine kendi değerlerini yaz. Local.xcconfig .gitignore'dadır,
+// böylece Team ID ve kişisel paket kimliğin depoya girmez.
+
+// Paket kimliği öneki (ters alan adı). Benzersiz olmalı: ör. com.adin
+LOOPOUT_BUNDLE_ID_PREFIX = com.example
+PRODUCT_BUNDLE_IDENTIFIER = $(LOOPOUT_BUNDLE_ID_PREFIX).loopout
+
+// Apple geliştirici ekip kimliği. Local.xcconfig'de doldurulur.
+DEVELOPMENT_TEAM =
+
+#include? "Local.xcconfig"
