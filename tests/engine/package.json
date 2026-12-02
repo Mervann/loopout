@@ -1,0 +1,7 @@
+{
+  "name": "loopout-engine-tests",
+  "private": true,
+  "description": "engine.js için jsdom tabanlı birim testleri (uygulamaya dahil edilmez)",
+  "scripts": { "test": "node engine.test.js" },
+  "devDependencies": { "jsdom": "^24.0.0" }
+}
