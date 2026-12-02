@@ -91,8 +91,13 @@ private struct VideoChrome<Content: View>: View {
             .statusBarHidden(fs)
             .persistentSystemOverlays(fs ? .hidden : .automatic)
             .onChange(of: scenePhase) { _, phase in
-                guard phase == .inactive, playerSettings.autoPiP else { return }
-                if mini.isActive { mini.bridge.autoPiPIfPlaying() } else { player.autoPiPIfPlaying() }
+                guard playerSettings.autoPiP else { return }
+                let active = mini.isActive ? mini.bridge : player
+                switch phase {
+                case .inactive: active.willLeaveApp(tryPiP: true)
+                case .background: active.didEnterBackground()
+                default: break
+                }
             }
             .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in
                 guard playerSettings.nativePlayer, selection == .video else { return }

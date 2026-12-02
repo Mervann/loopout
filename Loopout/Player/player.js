@@ -121,8 +121,27 @@
       ad: P.ad, live: !!data.isLive,
       title: String(data.title || "").slice(0, 300), author: String(data.author || "").slice(0, 120),
       id: String(data.video_id || "").slice(0, 32),
-      pip: !!document.pictureInPictureEnabled && !v.disablePictureInPicture
+      pip: pipSupported(v)
     });
+  }
+
+  // PiP: YouTube video öğesinde kapattıysa (disablePictureInPicture) HİÇ denenmez.
+  // WebKit'te standart API'nin yanında iOS'un kendi sunum modu API'si de var.
+  function pipSupported(v) {
+    if (!v || v.disablePictureInPicture) return false;
+    if (document.pictureInPictureEnabled) return true;
+    try { return !!(v.webkitSupportsPresentationMode && v.webkitSupportsPresentationMode("picture-in-picture")); }
+    catch (_) { return false; }
+  }
+  function inPiP(v) {
+    return !!document.pictureInPictureElement || (v && v.webkitPresentationMode === "picture-in-picture");
+  }
+  function enterPiP(v) {
+    if (!pipSupported(v) || inPiP(v)) return;
+    try {
+      if (v.webkitSetPresentationMode) { v.webkitSetPresentationMode("picture-in-picture"); return; }
+    } catch (_) {}
+    if (v.requestPictureInPicture) v.requestPictureInPicture().catch(function () {});
   }
 
   // Tercih edilen kalite: video başına bir kez, mevcut en uygun seviye
@@ -175,6 +194,27 @@
       postState(v, ev);
     }, true);
   });
+
+  /* ------------------- Arka planda oynatma: kararı platform verir -------------------
+   * iOS'un web motoru, uygulamadan çıkınca (kilit ekranında değil) videoyu kendisi
+   * duraklatır. Bunu YouTube'un kendi duraklatmasından ayırt etmek için sayfanın
+   * video.pause() çağrıları yalnızca ZAMANLANIR (davranış değişmez):
+   *  - Duraklatmayı sayfanın kodu yaptıysa (ör. Premium olmayan hesapta YouTube) →
+   *    ASLA sürdürülmez.
+   *  - Duraklatma bir JS çağrısı olmadan geldiyse (motor) ve video çalıyorduysa →
+   *    Swift arka plana geçince "bgResume" der, video sürer.
+   * ---------------------------------------------------------------------------------- */
+  var BG = { playing: false, enginePause: false, lastJsPause: 0 };
+  var origPause = HTMLMediaElement.prototype.pause;
+  HTMLMediaElement.prototype.pause = function () {
+    if (this.matches && this.matches(PL.video)) BG.lastJsPause = Date.now();
+    return origPause.apply(this, arguments);
+  };
+  document.addEventListener("pause", function (e) {
+    var v = e.target;
+    if (!v || v.tagName !== "VIDEO" || !v.matches || !v.matches(PL.video)) return;
+    BG.enginePause = Date.now() - BG.lastJsPause > 250;
+  }, true);
 
   /* --------------------------- Hareketler --------------------------- */
   function requestNativeFullscreen() {
@@ -249,7 +289,8 @@
   }
 
   var OPS = ["openWatch", "setActive", "toggle", "pause", "unmute", "seekBy", "seekTo",
-             "rate", "quality", "captions", "fill", "pip", "airplay", "info", "native"];
+             "rate", "quality", "captions", "fill", "pip", "pipEnter", "bgMark", "bgResume",
+             "airplay", "info", "native"];
 
   function cmd(op, a) {
     if (OPS.indexOf(op) === -1) return null;
@@ -310,12 +351,27 @@
         if (cb) cb.click();
         break;
       case "fill": setAttr("data-lo-fill", !!a); break;
-      case "pip":
-        // YouTube PiP'i bu video/hesap için kapattıysa denenmez
-        if (v.disablePictureInPicture || !document.pictureInPictureEnabled) break;
-        if (document.pictureInPictureElement) { document.exitPictureInPicture().catch(function () {}); break; }
-        if (v.requestPictureInPicture) v.requestPictureInPicture().catch(function () {});
+      case "pip":                       // düğme: aç / kapat
+        if (inPiP(v)) {
+          try { if (v.webkitSetPresentationMode) v.webkitSetPresentationMode("inline");
+                else document.exitPictureInPicture().catch(function () {}); } catch (_) {}
+        } else enterPiP(v);
         break;
+      case "pipEnter":                  // uygulamadan çıkarken: yalnızca aç, asla kapatma
+        if (!v.paused) enterPiP(v);
+        break;
+      case "bgMark":                    // uygulama arka plana geçiyor: o an çalıyor muydu?
+        BG.playing = !v.paused && !P.ad;
+        BG.enginePause = false;
+        return BG.playing;
+      case "bgResume":                  // arka planda: yalnızca motorun duraklattığını sürdür
+        if (BG.playing && v.paused && BG.enginePause && !P.ad) {
+          var pr = v.play();
+          if (pr && pr.catch) pr.catch(function () {});
+          BG.enginePause = false;
+          return "resumed";
+        }
+        return v.paused ? (BG.enginePause ? "skip" : "page-paused") : "playing";
       case "airplay":
         if (v.webkitShowPlaybackTargetPicker) v.webkitShowPlaybackTargetPicker();
         break;

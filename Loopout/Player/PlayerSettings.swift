@@ -12,7 +12,7 @@ final class PlayerSettings: ObservableObject {
     @Published var rotate: Bool { didSet { save("rotate", rotate) } }
     /// Oynatıcıyı aşağı kaydırınca / izleme sayfasından çıkınca köşede mini oynatıcı
     @Published var miniPlayer: Bool { didSet { save("miniPlayer", miniPlayer) } }
-    /// Uygulamadan çıkarken video çalıyorsa Resim içinde Resim (YouTube izin verirse)
+    /// Uygulamadan çıkınca çalmaya devam et (YouTube izin verirse; PiP destekleniyorsa PiP)
     @Published var autoPiP: Bool { didSet { save("autoPiP", autoPiP) } }
     /// Tercih edilen kalite (YouTube kalite kodu ya da "auto" / "max")
     @Published var quality: String { didSet { save("quality", quality) } }

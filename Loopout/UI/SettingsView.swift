@@ -30,7 +30,7 @@ struct SettingsView: View {
                     Toggle("Yan çevirince tam ekran", isOn: $player.rotate)
                         .disabled(!player.nativePlayer)
                     Toggle("Mini oynatıcı", isOn: $player.miniPlayer)
-                    Toggle("Çıkarken Resim içinde Resim", isOn: $player.autoPiP)
+                    Toggle("Uygulamadan çıkınca çalmaya devam et", isOn: $player.autoPiP)
                     Picker("Tercih edilen kalite", selection: $player.quality) {
                         ForEach(Quality.preferenceChoices, id: \.id) { choice in
                             Text(choice.label).tag(choice.id)
@@ -39,8 +39,9 @@ struct SettingsView: View {
                 } header: {
                     Label("Video oynatıcı", systemImage: "play.rectangle.on.rectangle")
                 } footer: {
-                    Text("Ekran kapalıyken oynatma ve Resim içinde Resim'e YouTube karar verir: " +
-                         "hesabın buna izin veriyorsa (ör. Premium) çalışır; Loopout bu kısıtı aşmaz.")
+                    Text("Arka planda oynatmaya YouTube karar verir: hesabın izin veriyorsa (ör. Premium) " +
+                         "uygulamadan çıkınca da çalmaya devam eder. YouTube videoyu kendisi durdurursa " +
+                         "Loopout buna karışmaz.")
                 }
 
                 Section("Gizlilik") {

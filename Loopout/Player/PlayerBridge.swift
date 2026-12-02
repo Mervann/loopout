@@ -184,10 +184,23 @@ final class PlayerBridge: NSObject, ObservableObject {
         command("pip")
     }
 
-    /// Uygulamadan çıkarken video çalıyorsa ve YouTube izin veriyorsa PiP'e geç.
-    func autoPiPIfPlaying() {
-        guard isOnWatch || isMini, !state.paused, state.pipAllowed, !state.ad else { return }
-        command("pip")
+    /// Uygulamadan çıkarken: o an çalıyor muydu, not al; YouTube izin verirse PiP'i dene.
+    func willLeaveApp(tryPiP: Bool) {
+        guard isOnWatch || isMini else { return }
+        command("bgMark")
+        if tryPiP { command("pipEnter") }
+    }
+
+    /// Arka plana geçtikten sonra: video iOS'un web motoru tarafından duraklatıldıysa sürdür.
+    /// YouTube'un kendisi duraklattıysa (ör. Premium yok) DOKUNMA — karar platformun.
+    func didEnterBackground() {
+        guard isOnWatch || isMini else { return }
+        // Motorun duraklatması arka plana geçişte biraz gecikebilir: iki kez kontrol et.
+        for delay in [0.4, 1.2] {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay) { [weak self] in
+                self?.command("bgResume")
+            }
+        }
     }
 
     func refreshInfo() { command("info") }

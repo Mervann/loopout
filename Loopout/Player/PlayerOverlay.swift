@@ -305,7 +305,7 @@ struct PlayerOverlay: View {
                 }
                 PlainIcon(symbol: "pip.enter", label: "Resim içinde resim") {
                     if s.pipAllowed { player.togglePiP() }
-                    else { showHUD("Bu video ya da hesap için PiP kapalı") }
+                    else { showHUD("Resim içinde Resim bu oynatıcıda desteklenmiyor") }
                     interact()
                 }
                 .opacity(s.pipAllowed ? 1 : 0.35)
