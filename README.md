@@ -41,12 +41,25 @@ yorumları) kapalı başlar.
 
 ### Native his
 
+- Aşağı kaydırınca sekme çubuğu tamamen gizlenir, yukarı kaydırınca geri gelir (Safari'deki gibi): ekranın tamamı içeriğe kalır
 - Soldan kaydırarak geri dönme, aşağı çekip yenileme (döner simge sayfa gerçekten yüklenene kadar döner)
 - Sekme değişiminde ve site içi alt menüde hafif titreşim
 - Pinch ve çift dokunma zoom'u kapalı; dokunma vurgusu ve uzun basma önizlemesi yok
 - Beyaz ekran yerine sade bir açılış perdesi ve yumuşak geçiş
 - "Uygulamada aç" afişleri gizlenir, uygulama/App Store yönlendirmeleri sessizce engellenir; dış bağlantılar Safari'de açılır
 - Sekmeler arasında geçişte sayfa yeniden yüklenmez
+
+### Video oynatıcı
+
+- **Native tam ekran:** YouTube'un tam ekran düğmesi ya da telefonu yan çevirmek Loopout'un kendi oynatıcısını açar.
+  Çift dokunuşla ±10 sn (art arda dokunuşlar birikir), basılı tutunca 2× hız, iki parmakla ekranı doldur/sığdır,
+  aşağı kaydırınca çıkış. Kalite, oynatma hızı, altyazı, AirPlay ve ekran kilidi menüleri de var.
+- **Mini oynatıcı:** Oynatıcıyı aşağı kaydırınca ya da video çalarken sayfadan çıkınca video köşede sürer; diğer sekmede
+  gezinirken de görünür. Dokun: büyüt · sürükle: köşeye yerleştir · yana fırlat: kapat.
+- **Resim içinde Resim ve ekran kapalıyken oynatma: kararı platform verir.** iOS tarafında izin açıktır; YouTube hesabın
+  için izin veriyorsa (ör. Premium) çalışır. YouTube videoyu duraklatırsa ya da PiP'i kapatırsa Loopout buna karışmaz.
+- **Reklamlar:** Reklam sırasında sarma ve hız komutları reddedilir, Loopout'un kontrolleri çekilir ve YouTube'un kendi
+  kontrolleri görünür. Reklam engelleme ya da atlatma yoktur.
 
 ### Kendi cihazına derleme (ücretsiz Apple ID ile)
 
@@ -78,8 +91,8 @@ ayıklayıcıyla WKWebView belirgin şekilde yavaş hissettirir.
   tek dosyadadır: [`Loopout/Rules/Rules.swift`](Loopout/Rules/Rules.swift). Her seçicinin neyi gizlediği yanında yazar.
 - **Google girişi:** Google, gömülü web görünümlerinden yapılan girişleri engelleyebilir (`disallowed_useragent`). Loopout
   bunu aşmak için kendini Safari gibi göstermez; ayrıntılar ve alternatifler için [Güvenlik ve Gizlilik](#güvenlik-ve-gizlilik--tehdit-modeli).
-- **Arka planda oynatma ve Resim içinde Resim bilerek kapalıdır.** Bunlar platformun ücretli (Premium) özellikleridir;
-  web görünümü üzerinden açmak platformun kısıtını aşmak olurdu.
+- **Arka planda oynatma ve Resim içinde Resim** yalnızca YouTube izin verdiğinde çalışır (ör. Premium). Loopout
+  platformun duraklatma ya da PiP kısıtına karışmaz; bu yüzden hesaba göre davranış değişebilir.
 - **Reklam engelleme yoktur** ve eklenmeyecektir.
 - Mobil web, resmî uygulamaların bazı özelliklerini (ör. hikâye görüntüleyen listesi) sunmaz; bunlar API gerektirdiği için eklenmez.
 - Arayüz Türkçedir.
@@ -129,8 +142,10 @@ iPhone
 |---|---|---|
 | **WKWebView** | Uzak, güvenilmeyen içerik çalıştırır | Sistem WebKit'i (iOS güncellemeleriyle yamalanır). Uygulama içinde yalnızca izin listesindeki alan adları açılır (`Rules.swift → internalHosts`); diğerleri Safari'ye gider. Özel şemalar (`instagram://`, `itms-apps://` …) ve App Store adresleri engellenir. |
 | **Enjekte edilen JS (`engine.js`)** | Site kodu tarafından değiştirilebilir mi? | Motor ayrı bir **`WKContentWorld`** içinde çalışır. Sitenin JavaScript'i motorun değişkenlerine, `window.__loopout`'a ve köprüye **erişemez**. Motor ağ isteği yapmaz, sayfadan veri okuyup göndermez; yalnızca `<style>` ekler, `<html>` özniteliklerini değiştirir ve adres yönlendirir. |
+| **Oynatıcı köprüsü (`player.js`)** | Sayfa dünyasında çalışır: YouTube'un oynatıcı API'si yalnızca orada görünür | Filtre motorundan ayrı, dar bir kanal (`loopoutPlayer`). Sayfa bu kanala sahte mesaj gönderebilir; bu yüzden Swift yalnızca tipi ve aralığı denetlenen oynatma durumunu (`PlayerMessage`) kabul eder ve bununla yalnızca ekrandaki kontrolleri günceller. Video kimliği `[A-Za-z0-9_-]{6,20}`, metinler kısaltılır, sayılar sonlu ve sınırlı. Swift → JS çağrıları sabit bir komut listesidir. Ağ, dosya ya da ayar yeteneği yoktur. |
+| **Mini oynatıcı** | İkinci bir WKWebView | Aynı kurallar, aynı izin listesi ve aynı doğrulanan kanal; kullanıcı dokunuşlarını almaz. |
 | **JS → Swift köprüsü** | Kötü niyetli bir sayfa native kodu tetikleyebilir mi? | Köprü yalnızca `loopout` içerik dünyasına kayıtlıdır; sayfanın kendi kodu onu göremez. Kabul edilen **tek** mesaj tam olarak `{"type":"haptic"}`'tir (fazladan alan varsa reddedilir). Mesaj ana çerçeveden ve izin verilen alan adından gelmelidir. 80 ms hız sınırı vardır. Köprü veri döndürmez; dosya, ağ ya da ayar erişimi yoktur. |
-| **Swift → JS çağrıları** | Enjeksiyon | Swift yalnızca iki sabit fonksiyonu çağırır (`route()`, `apply(json)`); argüman `JSONSerialization` ile üretilen bir bool sözlüğüdür, kullanıcı ya da sayfa verisi içermez. |
+| **Swift → JS çağrıları** | Enjeksiyon | Filtre motorunda yalnızca `route()` ve `apply(json)`; oynatıcıda yalnızca `cmd(op, arg)`, `op` sabit bir listedir. Tüm argümanlar `JSONSerialization` ile üretilir, sayfa verisi içermez. |
 | **Yönlendirme kuralları** | Açık yönlendirme | Hedefler `Rules.swift`'te sabittir ve yalnızca aynı site içinde yol değiştirir. |
 | **Tedarik zinciri** | Bağımlılıkla gelen kötü kod | Hiçbir üçüncü parti paket yoktur (SPM / CocoaPods yok). |
 | **Depo sızıntısı** | Team ID, e-posta, kişisel yol | `Config/Local.xcconfig` gitignore'dadır. `scripts/check-secrets.sh` push'tan önce Team ID, e-posta, kişisel yol, `xcuserdata`, IPA ve imza dosyası tarar. |
@@ -188,10 +203,22 @@ built for endless scrolling, while leaving everything useful in place.
 All filters are on by default, except the two optional ones (Photo home feed and Video comments).
 
 ### Native feel
-Edge-swipe back, pull-to-refresh (the spinner keeps going until the page has actually loaded), light haptics on tab
+The tab bar hides completely when you scroll down and comes back when you scroll up (like Safari), so the content gets
+the whole screen. Edge-swipe back, pull-to-refresh (the spinner keeps going until the page has actually loaded), light haptics on tab
 changes and in-site bottom navigation, no pinch or double-tap zoom, no tap highlight or long-press preview, a calm
 launch screen instead of a white flash, hidden "Open in app" banners, silently blocked app / App Store redirects, and
 external links that open in Safari. Switching tabs never reloads a page.
+
+### Video player
+- **Native fullscreen:** YouTube's fullscreen button or rotating the phone opens Loopout's own player: double-tap ±10 s
+  (taps stack), press-and-hold for 2×, pinch to fill/fit, swipe down to exit, plus quality, speed, captions, AirPlay and
+  screen lock.
+- **Mini player:** swipe the player down, or leave the page while a video plays, and it keeps going in a corner, even
+  while you browse the other tab. Tap to expand, drag to a corner, fling sideways to close.
+- **Picture in Picture and screen-off playback: the platform decides.** iOS permission is on; if YouTube allows it for
+  your account (e.g. Premium), it works. If YouTube pauses the video or disables PiP, Loopout doesn't interfere.
+- **Ads:** seeking and speed changes are refused during ads, Loopout's controls step aside, and YouTube's own controls
+  show. No ad blocking or skipping.
 
 ### Build it for your own device (free Apple ID)
 1. Install Xcode and add your Apple ID under **Xcode → Settings → Accounts**.
@@ -218,8 +245,8 @@ Debug with a debugger attached.
   [`Loopout/Rules/Rules.swift`](Loopout/Rules/Rules.swift), with a comment on what each selector hides.
 - **Google sign-in** may be blocked inside embedded web views (`disallowed_useragent`). Loopout does not disguise itself as
   Safari to get around this; see the alternatives below.
-- **Background playback and Picture in Picture are intentionally disabled.** They are paid (Premium) platform features,
-  and enabling them through a web view would circumvent the platform's restriction.
+- **Background playback and Picture in Picture** work only when YouTube allows them (e.g. Premium). Loopout never
+  overrides the platform's pause or PiP restrictions, so behavior can differ by account.
 - **No ad blocking**, now or later.
 - The mobile web doesn't offer some official app features (e.g. story viewer lists); these need an API and won't be added.
 - The UI is in Turkish.
@@ -245,8 +272,10 @@ to Safari.
 |---|---|---|
 | WKWebView | Runs untrusted remote content | System WebKit, patched with iOS updates. Only allow-listed hosts stay in-app (`Rules.swift → internalHosts`); everything else goes to Safari. Custom schemes and App Store URLs are blocked. |
 | Injected JS (`engine.js`) | Could the site tamper with it? | Runs in a separate **`WKContentWorld`**. Page scripts can't see its variables, `window.__loopout`, or the bridge. It makes no network requests and exfiltrates nothing; it only adds a `<style>`, toggles `<html>` attributes, and redirects paths. |
+| Player bridge (`player.js`) | Runs in the page world, the only place YouTube's player API is visible | A separate, narrow channel (`loopoutPlayer`). Since the page can forge messages on it, Swift accepts only type- and range-checked playback state (`PlayerMessage`) and uses it solely to update on-screen controls. Video IDs must match `[A-Za-z0-9_-]{6,20}`, strings are truncated, numbers must be finite and bounded. Swift → JS calls are a fixed command list. No network, file or settings capability. |
+| Mini player | A second WKWebView | Same rules, same allow-list, same validated channel; it receives no user touches. |
 | JS → Swift bridge | Could a malicious page trigger native code? | Registered only in the `loopout` content world, so it's invisible to page scripts. The **only** accepted message is exactly `{"type":"haptic"}`; anything with extra fields is rejected. It must come from the main frame of an allow-listed host, and it's rate-limited to one per 80 ms. It returns nothing and has no file, network, or settings access. |
-| Swift → JS calls | Injection | Only two fixed functions are called (`route()`, `apply(json)`); the argument is a bool dictionary built with `JSONSerialization`, containing no user or page data. |
+| Swift → JS calls | Injection | The filter engine only gets `route()` and `apply(json)`; the player only gets `cmd(op, arg)` with `op` from a fixed list. All arguments are built with `JSONSerialization` and contain no page data. |
 | Redirect rules | Open redirect | Targets are constants in `Rules.swift` and only change the path within the same site. |
 | Supply chain | Malicious dependency | Zero third-party packages. |
 | Repo leakage | Team ID, email, local paths | `Config/Local.xcconfig` is gitignored; `scripts/check-secrets.sh` scans for Team IDs, emails, local paths, `xcuserdata`, IPAs, and signing files before pushing. |
