@@ -10,12 +10,19 @@
 		96EBC369E5A2BA925C33DBE8 /* LoopoutApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = EA61A8BBE34E38BC74BAD63C /* LoopoutApp.swift */; };
 		8342FE331E2852D25723FADF /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDA3A5F02F97133D9E904C9C /* AppModel.swift */; };
 		A618EDE0B4A3AB42AC9D8461 /* AppInfo.swift in Sources */ = {isa = PBXBuildFile; fileRef = 04CB9F71772F330A0590D01C /* AppInfo.swift */; };
+		E109C99AF97656BA57D046F8 /* Orientation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6B9440B14184726D5194374C /* Orientation.swift */; };
 		E6E0EF8D9045CE7C07CACA7D /* FilterSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3864D569216D94A07DA2B02 /* FilterSettings.swift */; };
 		FB982564687C11036D40988D /* Rules.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2E4001232AF8F78582649909 /* Rules.swift */; };
 		482016C259406DF444A83BDB /* WebSession.swift in Sources */ = {isa = PBXBuildFile; fileRef = D249D9CFD349E2517BAF59B0 /* WebSession.swift */; };
+		06CDFE41EDEBDCBDE956C098 /* WebSetup.swift in Sources */ = {isa = PBXBuildFile; fileRef = 01619208DBFD2CE403737852 /* WebSetup.swift */; };
 		73E8894E5F2088BF9ED85297 /* BridgeHandler.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60FCF244A28380C578A4C39C /* BridgeHandler.swift */; };
 		54155D3A84EF3CA5B529325D /* WebContainer.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE75D4776685F9BBE413839C /* WebContainer.swift */; };
 		86BEC213D07900AD0575F216 /* engine.js in Resources */ = {isa = PBXBuildFile; fileRef = CA5B06F127D8C04C3997206C /* engine.js */; };
+		E36B05F3D8625481E1177A26 /* PlayerBridge.swift in Sources */ = {isa = PBXBuildFile; fileRef = F0A531B93F1D94F50F398749 /* PlayerBridge.swift */; };
+		2BEC07A6302D3D8110305D7A /* PlayerSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5430B1A8056A8A4874C9F8FE /* PlayerSettings.swift */; };
+		439BFD82B94E658266D3F5DC /* PlayerOverlay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E4000502632112B4A2A745C /* PlayerOverlay.swift */; };
+		E47150B25A11C663EF7A6377 /* MiniPlayer.swift in Sources */ = {isa = PBXBuildFile; fileRef = EAAE77AB10FE9626C2F69DF3 /* MiniPlayer.swift */; };
+		7147E98391216FF07245094E /* player.js in Resources */ = {isa = PBXBuildFile; fileRef = 27780CA86FC1369564D5F001 /* player.js */; };
 		6FBC97F95DB38AEEB02D97BF /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0575587F6998FD8A817C2E2 /* RootView.swift */; };
 		22E49FFE42AE222BF4BE7B15 /* SplashView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E649D3A50BA47244099FD6CD /* SplashView.swift */; };
 		225BB27B88FC47880DDFFE73 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7801272026E5EE19988BFF4C /* SettingsView.swift */; };
@@ -26,12 +33,19 @@
 		EA61A8BBE34E38BC74BAD63C /* LoopoutApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LoopoutApp.swift; sourceTree = "<group>"; };
 		BDA3A5F02F97133D9E904C9C /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
 		04CB9F71772F330A0590D01C /* AppInfo.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppInfo.swift; sourceTree = "<group>"; };
+		6B9440B14184726D5194374C /* Orientation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Orientation.swift; sourceTree = "<group>"; };
 		F3864D569216D94A07DA2B02 /* FilterSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FilterSettings.swift; sourceTree = "<group>"; };
 		2E4001232AF8F78582649909 /* Rules.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Rules.swift; sourceTree = "<group>"; };
 		D249D9CFD349E2517BAF59B0 /* WebSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebSession.swift; sourceTree = "<group>"; };
+		01619208DBFD2CE403737852 /* WebSetup.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebSetup.swift; sourceTree = "<group>"; };
 		60FCF244A28380C578A4C39C /* BridgeHandler.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BridgeHandler.swift; sourceTree = "<group>"; };
 		CE75D4776685F9BBE413839C /* WebContainer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WebContainer.swift; sourceTree = "<group>"; };
 		CA5B06F127D8C04C3997206C /* engine.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = engine.js; sourceTree = "<group>"; };
+		F0A531B93F1D94F50F398749 /* PlayerBridge.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerBridge.swift; sourceTree = "<group>"; };
+		5430B1A8056A8A4874C9F8FE /* PlayerSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerSettings.swift; sourceTree = "<group>"; };
+		5E4000502632112B4A2A745C /* PlayerOverlay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PlayerOverlay.swift; sourceTree = "<group>"; };
+		EAAE77AB10FE9626C2F69DF3 /* MiniPlayer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniPlayer.swift; sourceTree = "<group>"; };
+		27780CA86FC1369564D5F001 /* player.js */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.javascript; path = player.js; sourceTree = "<group>"; };
 		E0575587F6998FD8A817C2E2 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
 		E649D3A50BA47244099FD6CD /* SplashView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SplashView.swift; sourceTree = "<group>"; };
 		7801272026E5EE19988BFF4C /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
@@ -58,6 +72,7 @@
 				EA61A8BBE34E38BC74BAD63C /* LoopoutApp.swift */,
 				BDA3A5F02F97133D9E904C9C /* AppModel.swift */,
 				04CB9F71772F330A0590D01C /* AppInfo.swift */,
+				6B9440B14184726D5194374C /* Orientation.swift */,
 			);
 			path = App;
 			sourceTree = "<group>";
@@ -82,11 +97,24 @@
 			isa = PBXGroup;
 			children = (
 				D249D9CFD349E2517BAF59B0 /* WebSession.swift */,
+				01619208DBFD2CE403737852 /* WebSetup.swift */,
 				60FCF244A28380C578A4C39C /* BridgeHandler.swift */,
 				CE75D4776685F9BBE413839C /* WebContainer.swift */,
 				CA5B06F127D8C04C3997206C /* engine.js */,
 			);
 			path = Web;
+			sourceTree = "<group>";
+		};
+		9FC73145CEB004BB14BA3531 /* Player */ = {
+			isa = PBXGroup;
+			children = (
+				F0A531B93F1D94F50F398749 /* PlayerBridge.swift */,
+				5430B1A8056A8A4874C9F8FE /* PlayerSettings.swift */,
+				5E4000502632112B4A2A745C /* PlayerOverlay.swift */,
+				EAAE77AB10FE9626C2F69DF3 /* MiniPlayer.swift */,
+				27780CA86FC1369564D5F001 /* player.js */,
+			);
+			path = Player;
 			sourceTree = "<group>";
 		};
 		3DCF8F0A4988BC44B465F8E0 /* UI */ = {
@@ -106,6 +134,7 @@
 				359CD709105E8C2C7CB481A3 /* Settings */,
 				9DD9EA1898253B2A61A7E776 /* Rules */,
 				F1D6EB9BB9F72E8BB1078510 /* Web */,
+				9FC73145CEB004BB14BA3531 /* Player */,
 				3DCF8F0A4988BC44B465F8E0 /* UI */,
 				1E7BCF265768B6150720196B /* Assets.xcassets */,
 				15872CF845EED41ED980D60A /* Info.plist */,
@@ -193,6 +222,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				86BEC213D07900AD0575F216 /* engine.js in Resources */,
+				7147E98391216FF07245094E /* player.js in Resources */,
 				5283F536465C23B2C693D5EC /* Assets.xcassets in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -207,11 +237,17 @@
 				96EBC369E5A2BA925C33DBE8 /* LoopoutApp.swift in Sources */,
 				8342FE331E2852D25723FADF /* AppModel.swift in Sources */,
 				A618EDE0B4A3AB42AC9D8461 /* AppInfo.swift in Sources */,
+				E109C99AF97656BA57D046F8 /* Orientation.swift in Sources */,
 				E6E0EF8D9045CE7C07CACA7D /* FilterSettings.swift in Sources */,
 				FB982564687C11036D40988D /* Rules.swift in Sources */,
 				482016C259406DF444A83BDB /* WebSession.swift in Sources */,
+				06CDFE41EDEBDCBDE956C098 /* WebSetup.swift in Sources */,
 				73E8894E5F2088BF9ED85297 /* BridgeHandler.swift in Sources */,
 				54155D3A84EF3CA5B529325D /* WebContainer.swift in Sources */,
+				E36B05F3D8625481E1177A26 /* PlayerBridge.swift in Sources */,
+				2BEC07A6302D3D8110305D7A /* PlayerSettings.swift in Sources */,
+				439BFD82B94E658266D3F5DC /* PlayerOverlay.swift in Sources */,
+				E47150B25A11C663EF7A6377 /* MiniPlayer.swift in Sources */,
 				6FBC97F95DB38AEEB02D97BF /* RootView.swift in Sources */,
 				22E49FFE42AE222BF4BE7B15 /* SplashView.swift in Sources */,
 				225BB27B88FC47880DDFFE73 /* SettingsView.swift in Sources */,

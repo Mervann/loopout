@@ -15,10 +15,11 @@ APP = "Loopout"
 
 # (klasör, [dosyalar]) — Loopout/ altı
 SOURCES = [
-    ("App", ["LoopoutApp.swift", "AppModel.swift", "AppInfo.swift"]),
+    ("App", ["LoopoutApp.swift", "AppModel.swift", "AppInfo.swift", "Orientation.swift"]),
     ("Settings", ["FilterSettings.swift"]),
     ("Rules", ["Rules.swift"]),
-    ("Web", ["WebSession.swift", "BridgeHandler.swift", "WebContainer.swift", "engine.js"]),
+    ("Web", ["WebSession.swift", "WebSetup.swift", "BridgeHandler.swift", "WebContainer.swift", "engine.js"]),
+    ("Player", ["PlayerBridge.swift", "PlayerSettings.swift", "PlayerOverlay.swift", "MiniPlayer.swift", "player.js"]),
     ("UI", ["RootView.swift", "SplashView.swift", "SettingsView.swift"]),
 ]
 
