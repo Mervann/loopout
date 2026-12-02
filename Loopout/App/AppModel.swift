@@ -5,16 +5,19 @@ import Combine
 @MainActor
 final class AppModel: ObservableObject {
     let settings: FilterSettings
+    let playerSettings: PlayerSettings
     let sessions: [Platform: WebSession]
 
     private var cancellables = Set<AnyCancellable>()
 
     init() {
         let settings = FilterSettings.shared
+        let playerSettings = PlayerSettings.shared
         self.settings = settings
+        self.playerSettings = playerSettings
         var s: [Platform: WebSession] = [:]
         for platform in Platform.allCases {
-            s[platform] = WebSession(platform: platform, settings: settings)
+            s[platform] = WebSession(platform: platform, settings: settings, playerSettings: playerSettings)
         }
         sessions = s
 
@@ -32,7 +35,16 @@ final class AppModel: ObservableObject {
                 }
             }
             .store(in: &cancellables)
+
+        // Oynatıcı tercihleri değişince Video sekmesine uygula
+        playerSettings.objectWillChange
+            .sink { [weak self] _ in
+                DispatchQueue.main.async { self?.sessions[.video]?.applyPlayerSettings() }
+            }
+            .store(in: &cancellables)
     }
+
+    var video: WebSession { sessions[.video]! }
 
     func session(_ platform: Platform) -> WebSession {
         sessions[platform]!

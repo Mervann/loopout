@@ -12,46 +12,49 @@ final class WebSession: NSObject, ObservableObject {
 
     /// İlk sayfa yüklemesi bitti mi (açılış perdesi için).
     @Published private(set) var didFirstLoad = false
+    /// Aşağı kaydırınca sekme çubuğu gizlenir, yukarı kaydırınca geri gelir (Safari'deki gibi).
+    @Published private(set) var barHidden = false
 
-    /// engine.js'in çalıştığı yalıtılmış JS dünyası. Sitenin kendi kodu buradaki
-    /// değişkenleri ve köprüyü göremez.
-    static let world = WKContentWorld.world(name: "loopout")
+    /// Video sekmesinin native oynatıcı köprüsü ve mini oynatıcısı (Fotoğraf'ta nil).
+    let player: PlayerBridge?
+    let mini: MiniPlayer?
+
+    static var world: WKContentWorld { WebSetup.world }
 
     private let settings: FilterSettings
+    private let playerSettings: PlayerSettings
     private var urlObservation: NSKeyValueObservation?
+    private var scrollObservation: NSKeyValueObservation?
+    private var lastOffsetY: CGFloat = 0
     private var refreshTimeout: DispatchWorkItem?
     private let lightImpact = UIImpactFeedbackGenerator(style: .light)
 
-    private static let engineSource: String = {
-        guard let url = Bundle.main.url(forResource: "engine", withExtension: "js"),
-              let source = try? String(contentsOf: url, encoding: .utf8) else {
-            assertionFailure("engine.js pakette bulunamadı")
-            return ""
-        }
-        return source
-    }()
-
-    init(platform: Platform, settings: FilterSettings) {
+    init(platform: Platform, settings: FilterSettings, playerSettings: PlayerSettings) {
         self.platform = platform
         self.rules = Rules.rules(for: platform)
         self.settings = settings
+        self.playerSettings = playerSettings
 
-        let config = WKWebViewConfiguration()
-        // Kalıcı oturum: çerezler ve giriş bilgisi cihazda, sistemin varsayılan deposunda.
-        config.websiteDataStore = .default()
-        config.allowsInlineMediaPlayback = true
-        config.mediaTypesRequiringUserActionForPlayback = []
-        // Resim içinde Resim ve arka planda oynatma bilerek KAPALI: platformların kendi
-        // (ücretli) özelliklerini aşmamak için. Bkz. README → Bilinen sınırlamalar.
-        config.allowsPictureInPictureMediaPlayback = false
-        config.defaultWebpagePreferences.preferredContentMode = .mobile
-        // Kullanıcı aracısı DEĞİŞTİRİLMEZ: uygulama kendini Safari gibi göstermez.
-
+        let config = WebSetup.configuration(for: platform)
         webView = WKWebView(frame: .zero, configuration: config)
+        if platform == .video {
+            player = PlayerBridge()
+            mini = MiniPlayer(rules: rules, settings: settings, playerSettings: playerSettings)
+        } else {
+            player = nil
+            mini = nil
+        }
         super.init()
 
         let ucc = config.userContentController
         ucc.add(BridgeHandler(owner: self), contentWorld: Self.world, name: "loopout")
+        if let player {
+            player.webView = webView
+            // Oynatıcı kanalı sayfa dünyasında: mesajlar PlayerMessage ile doğrulanır.
+            ucc.add(PlayerMessageHandler(bridge: player, allowedHost: rules.primaryHost),
+                    contentWorld: .page, name: "loopoutPlayer")
+            wireMiniPlayer()
+        }
         installScript()
 
         webView.navigationDelegate = self
@@ -77,40 +80,105 @@ final class WebSession: NSObject, ObservableObject {
         // Sayfa içi gezinme (pushState/replaceState dahil) WKWebView.url'yi günceller.
         // Polling yok: yalnızca adres değişince engine.js'e "route" denir.
         urlObservation = webView.observe(\.url, options: [.new]) { [weak self] _, _ in
-            Task { @MainActor in self?.callEngine("window.__loopout && window.__loopout.route()") }
+            Task { @MainActor in
+                self?.setBarHidden(false)            // yeni sayfada çubuk görünür
+                self?.callEngine("window.__loopout && window.__loopout.route()")
+                if self?.player != nil {
+                    self?.webView.evaluateJavaScript("window.__loopoutPlayer && window.__loopoutPlayer.route()",
+                                                     in: nil, in: .page) { _ in }
+                }
+            }
+        }
+
+        // Kaydırma yönü → sekme çubuğu. Yalnızca kullanıcı kaydırırken (programatik değil).
+        scrollObservation = webView.scrollView.observe(\.contentOffset, options: [.new]) { [weak self] sv, _ in
+            let y = sv.contentOffset.y
+            let user = sv.isTracking || sv.isDecelerating
+            Task { @MainActor in self?.scrolled(to: y, byUser: user) }
         }
 
         webView.load(URLRequest(url: rules.startURL(for: settings.values(for: platform))))
     }
 
+    private func scrolled(to y: CGFloat, byUser: Bool) {
+        defer { lastOffsetY = y }
+        guard byUser else { return }
+        let dy = y - lastOffsetY
+        if y < 60 { setBarHidden(false) }
+        else if dy > 6 { setBarHidden(true) }
+        else if dy < -10 { setBarHidden(false) }
+    }
+
+    func setBarHidden(_ hidden: Bool) {
+        if barHidden != hidden { barHidden = hidden }
+    }
+
     // MARK: - Ayarlar
 
-    private var settingsJSON: String {
-        let dict = Dictionary(uniqueKeysWithValues: settings.values(for: platform).map { ($0.key.rawValue, $0.value) })
-        let data = (try? JSONSerialization.data(withJSONObject: dict, options: [.sortedKeys])) ?? Data("{}".utf8)
-        return String(decoding: data, as: UTF8.self)
-    }
+    private var settingsJSON: String { WebSetup.settingsJSON(settings.values(for: platform)) }
 
-    private var rulesJSON: String {
-        let data = (try? JSONEncoder().encode(rules)) ?? Data("{}".utf8)
-        return String(decoding: data, as: UTF8.self)
-    }
-
-    /// Kural + ayar JSON'unu ve motoru, belgenin en başında yalıtılmış dünyada çalışacak şekilde kurar.
+    /// Kural + ayar JSON'unu ve betikleri belgenin en başında çalışacak şekilde kurar.
     private func installScript() {
-        let ucc = webView.configuration.userContentController
-        ucc.removeAllUserScripts()
-        let source = "window.__LOOPOUT_CONFIG = {rules: \(rulesJSON), settings: \(settingsJSON)};\n" + Self.engineSource
-        ucc.addUserScript(WKUserScript(source: source,
-                                       injectionTime: .atDocumentStart,
-                                       forMainFrameOnly: true,
-                                       in: Self.world))
+        WebSetup.installScripts(in: webView.configuration.userContentController,
+                                rules: rules,
+                                filters: settings.values(for: platform),
+                                player: player == nil ? nil : playerSettings)
     }
 
     /// Ayar değişti: sonraki yüklemeler için betiği yenile, açık sayfaya yeniden yüklemeden uygula.
     func applySettings() {
         installScript()
         callEngine("window.__loopout && window.__loopout.apply(\(settingsJSON))")
+        mini?.refreshScripts()
+    }
+
+    /// Oynatıcı tercihleri değişti.
+    func applyPlayerSettings() {
+        guard let player else { return }
+        installScript()
+        mini?.refreshScripts()
+        player.setNativeEnabled(playerSettings.nativePlayer)
+        if !playerSettings.nativePlayer { player.exitFullscreen() }
+        if !playerSettings.miniPlayer { mini?.close() }
+    }
+
+    // MARK: - Mini oynatıcı
+
+    private func wireMiniPlayer() {
+        guard let player, let mini else { return }
+        // Oynatıcıyı aşağı kaydırınca: mini oynatıcıda aynı saniyeden devam et, önceki sayfaya dön
+        player.onMinimize = { [weak self] id, t in
+            guard let self, self.playerSettings.miniPlayer else { return }
+            mini.show(id: id, at: t)
+            player.pause()
+            if self.webView.canGoBack { self.webView.goBack() } else { self.goHome() }
+        }
+        // Video çalarken sayfadan çıkıldı (geri hareketi, alt menü…): küçült
+        player.onLeaveWatchWhilePlaying = { [weak self] id, t in
+            guard let self, self.playerSettings.miniPlayer, !player.isFullscreen else { return }
+            mini.show(id: id, at: t)
+            player.pause()
+        }
+        player.onEnterWatch = { mini.close() }
+        // İzleme sayfasından çıkınca oynatıcı gizlice yeniden başlarsa iki ses üst üste binmesin
+        player.onPlayOutsideWatch = { if mini.isActive { player.pause() } }
+    }
+
+    /// Mini oynatıcıya dokununca: izleme sayfasını kaldığı saniyeden aç.
+    func expandMini() {
+        guard let player, let mini, !mini.videoID.isEmpty else { return }
+        let id = mini.videoID
+        let t = mini.currentTime
+        mini.bridge.pause()
+        player.openWatch(id: id, at: t)
+        // Sayfa içi gezinme olmazsa tam yüklemeye düş
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) { [weak self] in
+            guard let self, mini.isActive else { return }
+            mini.close()
+            if let url = self.rules.player?.watchURL(id: id, at: t) {
+                self.webView.load(URLRequest(url: url))
+            }
+        }
     }
 
     private func callEngine(_ js: String) {
@@ -267,6 +335,7 @@ extension WebSession: WKNavigationDelegate, WKUIDelegate {
 
     /// Bellek baskısıyla içerik süreci kapanırsa sessizce toparla.
     func webViewWebContentProcessDidTerminate(_ webView: WKWebView) {
+        player?.exitFullscreen()
         webView.reload()
     }
 }

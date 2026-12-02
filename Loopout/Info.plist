@@ -8,6 +8,11 @@
 		<key>UIColorName</key>
 		<string>SplashBackground</string>
 	</dict>
-	<!-- Bilerek YOK: UIBackgroundModes (arka planda oynatma platformun ücretli özelliği). -->
+	<!-- Arka planda ses: iOS'un İZNİ. Oynatmanın sürüp sürmeyeceğine platform karar verir;
+	     YouTube videoyu duraklatırsa (ör. Premium yoksa) Loopout buna karışmaz. -->
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>audio</string>
+	</array>
 </dict>
 </plist>
