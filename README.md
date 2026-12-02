@@ -56,8 +56,12 @@ yorumları) kapalı başlar.
   aşağı kaydırınca çıkış. Kalite, oynatma hızı, altyazı, AirPlay ve ekran kilidi menüleri de var.
 - **Mini oynatıcı:** Oynatıcıyı aşağı kaydırınca ya da video çalarken sayfadan çıkınca video köşede sürer; diğer sekmede
   gezinirken de görünür. Dokun: büyüt · sürükle: köşeye yerleştir · yana fırlat: kapat.
-- **Resim içinde Resim ve ekran kapalıyken oynatma: kararı platform verir.** iOS tarafında izin açıktır; YouTube hesabın
-  için izin veriyorsa (ör. Premium) çalışır. YouTube videoyu duraklatırsa ya da PiP'i kapatırsa Loopout buna karışmaz.
+- **Arka planda oynatma (ekran kapalıyken ve uygulamadan çıkınca): kararı platform verir.** Uygulamadan çıkınca videoyu
+  YouTube değil, iOS'un web motoru duraklatır. Loopout sayfanın `video.pause()` çağrılarını yalnızca zamanlar ve ikisini
+  ayırt eder: duraklatmayı **YouTube'un kendi kodu** yaptıysa (ör. Premium olmayan hesap) video **asla** sürdürülmez;
+  duraklatma motordan geldiyse ve video çalıyorduysa sürdürülür. Yani yalnızca YouTube'un zaten izin verdiği hesaplarda çalışır.
+- **Resim içinde Resim:** YouTube'un mobil web oynatıcısı WKWebView içinde PiP'i desteklemediğini bildiriyor; PiP
+  düğmesi bu yüzden pasif. Desteklendiği an (YouTube `disablePictureInPicture` koymadıysa) kendiliğinden çalışır.
 - **Reklamlar:** Reklam sırasında sarma ve hız komutları reddedilir, Loopout'un kontrolleri çekilir ve YouTube'un kendi
   kontrolleri görünür. Reklam engelleme ya da atlatma yoktur.
 
@@ -91,8 +95,8 @@ ayıklayıcıyla WKWebView belirgin şekilde yavaş hissettirir.
   tek dosyadadır: [`Loopout/Rules/Rules.swift`](Loopout/Rules/Rules.swift). Her seçicinin neyi gizlediği yanında yazar.
 - **Google girişi:** Google, gömülü web görünümlerinden yapılan girişleri engelleyebilir (`disallowed_useragent`). Loopout
   bunu aşmak için kendini Safari gibi göstermez; ayrıntılar ve alternatifler için [Güvenlik ve Gizlilik](#güvenlik-ve-gizlilik--tehdit-modeli).
-- **Arka planda oynatma ve Resim içinde Resim** yalnızca YouTube izin verdiğinde çalışır (ör. Premium). Loopout
-  platformun duraklatma ya da PiP kısıtına karışmaz; bu yüzden hesaba göre davranış değişebilir.
+- **Arka planda oynatma** yalnızca YouTube izin verdiğinde çalışır (ör. Premium); YouTube'un kendi duraklatmasına asla
+  karışılmaz. **Resim içinde Resim** şu an YouTube'un WKWebView'daki oynatıcısında desteklenmiyor.
 - **Reklam engelleme yoktur** ve eklenmeyecektir.
 - Mobil web, resmî uygulamaların bazı özelliklerini (ör. hikâye görüntüleyen listesi) sunmaz; bunlar API gerektirdiği için eklenmez.
 - Arayüz Türkçedir.
@@ -215,8 +219,12 @@ external links that open in Safari. Switching tabs never reloads a page.
   screen lock.
 - **Mini player:** swipe the player down, or leave the page while a video plays, and it keeps going in a corner, even
   while you browse the other tab. Tap to expand, drag to a corner, fling sideways to close.
-- **Picture in Picture and screen-off playback: the platform decides.** iOS permission is on; if YouTube allows it for
-  your account (e.g. Premium), it works. If YouTube pauses the video or disables PiP, Loopout doesn't interfere.
+- **Background playback (screen off and after leaving the app): the platform decides.** When you leave the app, it's
+  iOS's web engine, not YouTube, that pauses the video. Loopout only timestamps the page's `video.pause()` calls to tell
+  the two apart: if **YouTube's own code** paused it (e.g. a non-Premium account), it is **never** resumed; if the engine
+  paused a playing video, it resumes. So it only works where YouTube already allows background play.
+- **Picture in Picture:** YouTube's mobile web player reports PiP as unsupported inside WKWebView, so the PiP button is
+  inactive. If that changes (and YouTube doesn't set `disablePictureInPicture`), it works automatically.
 - **Ads:** seeking and speed changes are refused during ads, Loopout's controls step aside, and YouTube's own controls
   show. No ad blocking or skipping.
 
@@ -245,8 +253,8 @@ Debug with a debugger attached.
   [`Loopout/Rules/Rules.swift`](Loopout/Rules/Rules.swift), with a comment on what each selector hides.
 - **Google sign-in** may be blocked inside embedded web views (`disallowed_useragent`). Loopout does not disguise itself as
   Safari to get around this; see the alternatives below.
-- **Background playback and Picture in Picture** work only when YouTube allows them (e.g. Premium). Loopout never
-  overrides the platform's pause or PiP restrictions, so behavior can differ by account.
+- **Background playback** works only when YouTube allows it (e.g. Premium); YouTube's own pause is never overridden.
+  **Picture in Picture** is currently unsupported by YouTube's player inside WKWebView.
 - **No ad blocking**, now or later.
 - The mobile web doesn't offer some official app features (e.g. story viewer lists); these need an API and won't be added.
 - The UI is in Turkish.
