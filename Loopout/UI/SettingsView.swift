@@ -2,6 +2,7 @@ import SwiftUI
 
 struct SettingsView: View {
     @EnvironmentObject private var settings: FilterSettings
+    @EnvironmentObject private var player: PlayerSettings
     @State private var confirmReset = false
 
     var body: some View {
@@ -22,6 +23,24 @@ struct SettingsView: View {
                     } header: {
                         Label("\(platform.title) — gizlenecekler", systemImage: platform.symbol)
                     }
+                }
+
+                Section {
+                    Toggle("Loopout tam ekran oynatıcı", isOn: $player.nativePlayer)
+                    Toggle("Yan çevirince tam ekran", isOn: $player.rotate)
+                        .disabled(!player.nativePlayer)
+                    Toggle("Mini oynatıcı", isOn: $player.miniPlayer)
+                    Toggle("Çıkarken Resim içinde Resim", isOn: $player.autoPiP)
+                    Picker("Tercih edilen kalite", selection: $player.quality) {
+                        ForEach(Quality.preferenceChoices, id: \.id) { choice in
+                            Text(choice.label).tag(choice.id)
+                        }
+                    }
+                } header: {
+                    Label("Video oynatıcı", systemImage: "play.rectangle.on.rectangle")
+                } footer: {
+                    Text("Ekran kapalıyken oynatma ve Resim içinde Resim'e YouTube karar verir: " +
+                         "hesabın buna izin veriyorsa (ör. Premium) çalışır; Loopout bu kısıtı aşmaz.")
                 }
 
                 Section("Gizlilik") {

@@ -22,6 +22,7 @@ enum AppInfo {
         "Şifren doğrudan platformun kendi sayfasına gider; uygulama okumaz, saklamaz.",
         "Filtre ayarları yalnızca bu cihazda tutulur.",
         "Ağ trafiği yalnızca açtığın siteler ve onların içerik sunucularıdır.",
-        "API, veri çekme, otomatik beğeni/takip/yorum ya da reklam engelleme yok."
+        "API, veri çekme, otomatik beğeni/takip/yorum ya da reklam engelleme yok.",
+        "Arka planda oynatma ve Resim içinde Resim'e platform karar verir; Loopout bu kısıtı aşmaz."
     ]
 }
