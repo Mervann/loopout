@@ -74,6 +74,33 @@ struct HostRewrite: Encodable {
     let to: String
 }
 
+/// Native oynatıcının kullandığı YouTube oynatıcı öğeleri (yalnızca Video sekmesi).
+/// player.js bunları sayfa dünyasında kullanır; içinde sabit seçici yoktur.
+struct PlayerRules: Encodable {
+    /// YouTube'un oynatıcı nesnesi (id). playVideo/seekTo/setPlaybackRate… API'si burada.
+    let playerID: String
+    let video: String
+    let container: String
+    /// YouTube'un kendi kontrol katmanı — native tam ekranda gizlenir (reklam sırasında HARİÇ)
+    let controls: [String]
+    /// YouTube'un tam ekran düğmesi — yakalanıp native oynatıcı açılır
+    let fullscreenButton: String
+    /// Altyazı düğmesi — altyazıyı YouTube'un kendi mantığıyla aç/kapat
+    let captionsButton: String
+    /// Reklam oynarken oynatıcıya eklenen sınıf: bu sırada sarma/hız komutları REDDEDİLİR
+    let adClass: String
+    /// Tam ekranda gizlenen sayfa çubukları
+    let pageChrome: [String]
+    /// İzleme sayfası adresi: {id} ve {t} (saniye) yerleştirilir. Mini oynatıcı kullanır.
+    let watchURLTemplate: String
+
+    func watchURL(id: String, at seconds: Double) -> URL? {
+        URL(string: watchURLTemplate
+            .replacingOccurrences(of: "{id}", with: id)
+            .replacingOccurrences(of: "{t}", with: String(max(0, Int(seconds)))))
+    }
+}
+
 struct PlatformRules: Encodable {
     let id: String
     /// Yönlendirme kurallarının uygulandığı ana alan adı (alt alan adları dahil, accounts.* hariç).
@@ -96,6 +123,7 @@ struct PlatformRules: Encodable {
     let hapticSelectors: [String]
     let saved: SavedShortcut?
     let endedClick: EndedClick?
+    let player: PlayerRules?
 
     func startURL(for settings: [FilterKey: Bool]) -> URL {
         let homeKey: FilterKey = id == "photo" ? .photoHome : .videoHome
@@ -195,7 +223,8 @@ enum Rules {
             savedTab: #"a[href$="/saved/"]"#,
             label: "Kaydedilenler"
         ),
-        endedClick: nil
+        endedClick: nil,
+        player: nil
     )
 
     // MARK: - Video sekmesi (m.youtube.com)
@@ -328,7 +357,18 @@ enum Rules {
             ".ytm-autonav-cancel-button",
             #"button[aria-label="Cancel autoplay"]"#,
             #"button[aria-label="Otomatik oynatmayı iptal et"]"#
-        ])
+        ]),
+        player: PlayerRules(
+            playerID: "movie_player",                              // 2026-12 doğrulandı
+            video: "#movie_player video.html5-main-video",
+            container: "#player-container-id",
+            controls: ["#player-control-container", ".ytp-large-play-button", ".ytp-unmute"],
+            fullscreenButton: "button.fullscreen-icon",
+            captionsButton: "button.ytmClosedCaptioningButtonButton",
+            adClass: "ad-showing",
+            pageChrome: ["ytm-mobile-topbar-renderer", "ytm-pivot-bar-renderer"],
+            watchURLTemplate: "https://m.youtube.com/watch?v={id}&t={t}s"
+        )
     )
 
     static func rules(for platform: Platform) -> PlatformRules {
