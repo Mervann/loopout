@@ -5,7 +5,7 @@ enum AppInfo {
     static let name = "Loopout"
 
     /// Kaynak kod bağlantısı — GitHub kullanıcı adınla güncelle (tek yer).
-    static let sourceURL = URL(string: "https://github.com/KULLANICI_ADI/loopout")!
+    static let sourceURL = URL(string: "https://github.com/Mervann/loopout")!
 
     static var version: String {
         let v = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0"

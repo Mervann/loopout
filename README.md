@@ -70,7 +70,7 @@ yorumları) kapalı başlar.
 1. Xcode'u kur ve Apple ID'ni ekle: **Xcode → Settings → Accounts**.
 2. Depoyu klonla ve kişisel imza ayarlarını oluştur:
    ```bash
-   git clone https://github.com/KULLANICI_ADI/loopout.git && cd loopout
+   git clone https://github.com/Mervann/loopout.git && cd loopout
    cp Config/Local.xcconfig.example Config/Local.xcconfig
    ```
 3. `Config/Local.xcconfig` içinde iki değeri doldur:
@@ -232,7 +232,7 @@ external links that open in Safari. Switching tabs never reloads a page.
 1. Install Xcode and add your Apple ID under **Xcode → Settings → Accounts**.
 2. Clone the repo and create your personal signing config:
    ```bash
-   git clone https://github.com/KULLANICI_ADI/loopout.git && cd loopout
+   git clone https://github.com/Mervann/loopout.git && cd loopout
    cp Config/Local.xcconfig.example Config/Local.xcconfig
    ```
 3. Set `LOOPOUT_BUNDLE_ID_PREFIX` (e.g. `com.yourname`) and `DEVELOPMENT_TEAM` (your 10-character Team ID) in
