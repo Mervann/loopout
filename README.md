@@ -30,8 +30,9 @@ Varsayılan olarak filtrelerin hepsi açıktır. İstekte "isteğe bağlı" olar
 yorumları) kapalı başlar.
 
 <p align="center">
-  <img src="docs/screenshots/settings-filters.png" width="260" alt="Ayarlar: filtreler / Settings: filters">
-  <img src="docs/screenshots/settings-player.png" width="260" alt="Ayarlar: video oynatıcı / Settings: video player">
+  <img src="docs/screenshots/settings-filters.png" width="220" alt="Ayarlar: filtreler / Settings: filters">
+  <img src="docs/screenshots/settings-player.png" width="220" alt="Ayarlar: video oynatıcı / Settings: video player">
+  <img src="docs/screenshots/settings-privacy.png" width="220" alt="Ayarlar: gizlilik / Settings: privacy">
 </p>
 
 ### Native his

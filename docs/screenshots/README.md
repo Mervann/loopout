@@ -1,6 +1,6 @@
 # Ekran görüntüleri / Screenshots
 
-Mevcut: `settings-filters.png`, `settings-player.png`. Sonradan eklenebilir: `photo.png`, `video.png`, `demo.gif`.
+Mevcut (iPhone'dan): `settings-filters.png`, `settings-player.png`, `settings-privacy.png`. Sonradan eklenebilir: `photo.png`, `video.png`, `demo.gif`.
 
 **Kurallar / Rules**
 - Platform logosu, renk kimliği ya da tanınabilir marka öğesi görünmemeli (ör. üst çubuktaki logo kırpılmalı).
