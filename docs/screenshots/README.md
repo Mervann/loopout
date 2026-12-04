@@ -1,6 +1,6 @@
 # Ekran görüntüleri / Screenshots
 
-Buraya `photo.png`, `video.png`, `settings.png` (ve isteğe bağlı `demo.gif`) eklenecek.
+Mevcut: `settings-filters.png`, `settings-player.png`. Sonradan eklenebilir: `photo.png`, `video.png`, `demo.gif`.
 
 **Kurallar / Rules**
 - Platform logosu, renk kimliği ya da tanınabilir marka öğesi görünmemeli (ör. üst çubuktaki logo kırpılmalı).

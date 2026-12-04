@@ -29,15 +29,10 @@ yönelik bölümleri gizler, işe yarayan kısımları olduğu gibi bırakır.
 Varsayılan olarak filtrelerin hepsi açıktır. İstekte "isteğe bağlı" olarak geçen iki filtre (Fotoğraf ana sayfa akışı ve Video
 yorumları) kapalı başlar.
 
-> 📸 **Ekran görüntüleri / GIF:** yakında. Bkz. [`docs/screenshots/`](docs/screenshots/).
-
-<!-- Görseller eklendiğinde bu yorumu kaldır:
 <p align="center">
-  <img src="docs/screenshots/photo.png" width="220" alt="Fotoğraf sekmesi">
-  <img src="docs/screenshots/video.png" width="220" alt="Video sekmesi">
-  <img src="docs/screenshots/settings.png" width="220" alt="Ayarlar">
+  <img src="docs/screenshots/settings-filters.png" width="260" alt="Ayarlar: filtreler / Settings: filters">
+  <img src="docs/screenshots/settings-player.png" width="260" alt="Ayarlar: video oynatıcı / Settings: video player">
 </p>
--->
 
 ### Native his
 
