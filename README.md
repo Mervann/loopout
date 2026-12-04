@@ -30,10 +30,15 @@ Varsayılan olarak filtrelerin hepsi açıktır. İstekte "isteğe bağlı" olar
 yorumları) kapalı başlar.
 
 <p align="center">
-  <img src="docs/screenshots/settings-filters.png" width="220" alt="Ayarlar: filtreler / Settings: filters">
-  <img src="docs/screenshots/settings-player.png" width="220" alt="Ayarlar: video oynatıcı / Settings: video player">
-  <img src="docs/screenshots/settings-privacy.png" width="220" alt="Ayarlar: gizlilik / Settings: privacy">
+  <img src="docs/screenshots/photo-feed.png" width="200" alt="Fotoğraf sekmesi: Reels sekmesi yok / Photo tab without Reels">
+  <img src="docs/screenshots/video-subscriptions.png" width="200" alt="Video sekmesi: Abonelikler ile açılır, Shorts ve Ana sayfa yok / Video tab opens on Subscriptions">
 </p>
+<p align="center">
+  <img src="docs/screenshots/settings-filters.png" width="200" alt="Ayarlar: filtreler / Settings: filters">
+  <img src="docs/screenshots/settings-player.png" width="200" alt="Ayarlar: video oynatıcı / Settings: video player">
+  <img src="docs/screenshots/settings-privacy.png" width="200" alt="Ayarlar: gizlilik / Settings: privacy">
+</p>
+<p align="center"><sub>Akış görüntülerinde başkalarının içeriği bulanıklaştırılmıştır. / Third-party content in feed screenshots is blurred.</sub></p>
 
 ### Native his
 
