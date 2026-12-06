@@ -132,8 +132,9 @@ private struct WebTab: View {
             .ignoresSafeArea(.container, edges: fullscreen ? .all : .bottom)
             .background(fullscreen ? Color.black : Color(.systemBackground))
             // Aşağı kaydırınca çubuk tamamen gizlenir; sitenin kendi alt menüsü en alta iner.
-            .toolbar(session.barHidden || fullscreen ? .hidden : .visible, for: .tabBar)
+            .toolbar(session.barHidden || session.immersive || fullscreen ? .hidden : .visible, for: .tabBar)
             .animation(.snappy(duration: 0.3), value: session.barHidden)
+            .animation(.snappy(duration: 0.3), value: session.immersive)
     }
 }
 

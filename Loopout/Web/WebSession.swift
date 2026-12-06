@@ -14,6 +14,10 @@ final class WebSession: NSObject, ObservableObject {
     @Published private(set) var didFirstLoad = false
     /// Aşağı kaydırınca sekme çubuğu gizlenir, yukarı kaydırınca geri gelir (Safari'deki gibi).
     @Published private(set) var barHidden = false
+    /// Tam ekran sayfa (hikâye, sohbet): sekme çubuğu tamamen gizli kalır.
+    @Published private(set) var immersive = false
+    private lazy var immersiveRegexes: [NSRegularExpression] =
+        rules.immersivePaths.compactMap { try? NSRegularExpression(pattern: $0) }
 
     /// Video sekmesinin native oynatıcı köprüsü ve mini oynatıcısı (Fotoğraf'ta nil).
     let player: PlayerBridge?
@@ -26,6 +30,7 @@ final class WebSession: NSObject, ObservableObject {
     private var urlObservation: NSKeyValueObservation?
     private var scrollObservation: NSKeyValueObservation?
     private var lastOffsetY: CGFloat = 0
+    private var scrollAccum: CGFloat = 0
     private var refreshTimeout: DispatchWorkItem?
     private let lightImpact = UIImpactFeedbackGenerator(style: .light)
 
@@ -82,6 +87,7 @@ final class WebSession: NSObject, ObservableObject {
         urlObservation = webView.observe(\.url, options: [.new]) { [weak self] _, _ in
             Task { @MainActor in
                 self?.setBarHidden(false)            // yeni sayfada çubuk görünür
+                self?.updateImmersive()
                 self?.callEngine("window.__loopout && window.__loopout.route()")
                 if self?.player != nil {
                     self?.webView.evaluateJavaScript("window.__loopoutPlayer && window.__loopoutPlayer.route()",
@@ -91,22 +97,37 @@ final class WebSession: NSObject, ObservableObject {
         }
 
         // Kaydırma yönü → sekme çubuğu. Yalnızca kullanıcı kaydırırken (programatik değil).
+        // KVO, UIScrollView'da zaten ana iş parçacığında gelir: her karede Task açmadan
+        // doğrudan işle (saniyede 60-120 Task kaydırmada takılmaya yol açıyordu).
         scrollObservation = webView.scrollView.observe(\.contentOffset, options: [.new]) { [weak self] sv, _ in
             let y = sv.contentOffset.y
             let user = sv.isTracking || sv.isDecelerating
-            Task { @MainActor in self?.scrolled(to: y, byUser: user) }
+            let maxY = sv.contentSize.height - sv.bounds.height
+            MainActor.assumeIsolated { self?.scrolled(to: y, maxY: maxY, byUser: user) }
         }
 
         webView.load(URLRequest(url: rules.startURL(for: settings.values(for: platform))))
     }
 
-    private func scrolled(to y: CGFloat, byUser: Bool) {
+    /// Çubuğu her küçük harekette değil, aynı yönde birikmiş mesafe eşiği aşınca değiştir.
+    /// Sayfa sonundaki/başındaki esneme (bounce) yön değişikliği sayılmaz.
+    private func scrolled(to y: CGFloat, maxY: CGFloat, byUser: Bool) {
         defer { lastOffsetY = y }
-        guard byUser else { return }
+        guard byUser else { scrollAccum = 0; return }
+        if y < 60 { scrollAccum = 0; setBarHidden(false); return }
+        if y > maxY { return }                       // alttaki esneme
         let dy = y - lastOffsetY
-        if y < 60 { setBarHidden(false) }
-        else if dy > 6 { setBarHidden(true) }
-        else if dy < -10 { setBarHidden(false) }
+        if (dy > 0) != (scrollAccum > 0) { scrollAccum = 0 }
+        scrollAccum += dy
+        if scrollAccum > 24 { setBarHidden(true); scrollAccum = 0 }
+        else if scrollAccum < -32 { setBarHidden(false); scrollAccum = 0 }
+    }
+
+    private func updateImmersive() {
+        let path = webView.url?.path ?? ""
+        let range = NSRange(path.startIndex..., in: path)
+        let value = immersiveRegexes.contains { $0.firstMatch(in: path, range: range) != nil }
+        if immersive != value { immersive = value }
     }
 
     func setBarHidden(_ hidden: Bool) {

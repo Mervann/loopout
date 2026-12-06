@@ -47,6 +47,28 @@ struct ClickRule: Encodable {
 }
 
 /// Sayfa türü: `<html data-lo-page="...">` olarak işaretlenir; CSS kuralları buna göre kapsamlanır.
+/// Yatay kaydırma kısayolu (Instagram uygulamasındaki gibi): belirtilen yolda parmağı
+/// yatay kaydırınca hedef sayfaya, sitenin kendi bağlantısına tıklayarak geçilir.
+struct SwipeNav: Encodable {
+    /// Hangi yolda geçerli (düzenli ifade).
+    let fromPath: String
+    /// "left" (parmak sola) ya da "right" (parmak sağa).
+    let direction: String
+    let to: String
+    /// Tıklanacak site içi bağlantı.
+    let via: String
+    /// Bu öğelerin içinde başlayan kaydırmalar yok sayılır (ör. çok fotoğraflı gönderi kaydırıcısı).
+    let ignoreInside: [String]
+}
+
+/// Profil fotoğrafı önizlemesi: belirtilen sayfada, seçiciye uyan görüntüye basılı tutulunca açılır.
+struct AvatarPreview: Encodable {
+    let page: String
+    let image: String
+    /// Basılı tutma süresi (ms). Kısa dokunuş sitenin kendi davranışına (ör. hikâye) bırakılır.
+    let holdMs: Int
+}
+
 struct PageRule: Encodable {
     let name: String
     let pattern: String
@@ -124,6 +146,13 @@ struct PlatformRules: Encodable {
     let saved: SavedShortcut?
     let endedClick: EndedClick?
     let player: PlayerRules?
+    /// Profil fotoğrafına basılı tutunca büyütülmüş önizleme. Sayfanın zaten yüklediği
+    /// görüntü kopyalanır; daha yüksek çözünürlük istenmez, yeni bir ağ isteği yapılmaz.
+    var avatarPreview: AvatarPreview? = nil
+    /// Tam ekran sayfalar (yol için düzenli ifade): burada Loopout'un alt sekme çubuğu gizlenir,
+    /// böylece sitenin kendi alt kontrolleri (mesaj yazma alanı, hikâye yanıtı) erişilebilir kalır.
+    var immersivePaths: [String] = []
+    var swipeNav: [SwipeNav] = []
 
     func startURL(for settings: [FilterKey: Bool]) -> URL {
         let homeKey: FilterKey = id == "photo" ? .photoHome : .videoHome
@@ -224,7 +253,28 @@ enum Rules {
             label: "Kaydedilenler"
         ),
         endedClick: nil,
-        player: nil
+        player: nil,
+        avatarPreview: AvatarPreview(
+            page: "profile",
+            // Profil başlığındaki fotoğraf (kendi profilinde de başkasınınkinde de)
+            image: "header img[alt]",
+            holdMs: 300
+        ),
+        immersivePaths: [
+            "^/stories/",           // hikâye görüntüleyici
+            "^/direct/t/",          // bir sohbetin içi
+            "^/direct/new"          // yeni mesaj
+        ],
+        swipeNav: [
+            // Ana sayfada sola kaydır → mesajlar
+            SwipeNav(fromPath: "^/$", direction: "left", to: "/direct/inbox/",
+                     via: #"a[href="/direct/inbox/"]"#,
+                     ignoreInside: ["article ul", #"[role="dialog"]"#, "input", "textarea"]),
+            // Mesaj kutusunda sağa kaydır → ana sayfa
+            SwipeNav(fromPath: "^/direct/inbox/?$", direction: "right", to: "/",
+                     via: #"a[href="/"]"#,
+                     ignoreInside: [#"[role="dialog"]"#, "input", "textarea"])
+        ]
     )
 
     // MARK: - Video sekmesi (m.youtube.com)

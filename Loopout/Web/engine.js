@@ -90,6 +90,12 @@
     "*{-webkit-tap-highlight-color:transparent}\n" +
     "a,img,svg,video,button,[role=button]{-webkit-touch-callout:none}\n" +
     "html{touch-action:manipulation;-webkit-text-size-adjust:100%}\n" +
+    // Basma geri bildirimi: simgeler hafifçe içe çöker, düğmeler solar, bırakınca yaylanarak döner.
+    // :where() özgüllüğü sıfırdır; sitenin kendi stilleri her zaman önceliklidir.
+    ":where(a,button,[role=button],[role=tab],[role=link]) svg{transition:transform .28s cubic-bezier(.2,.9,.25,1.25)}\n" +
+    ":where(a,button,[role=button],[role=tab],[role=link]):active svg{transform:scale(.86);transition-duration:.08s}\n" +
+    ":where(button,[role=button],[role=tab]){transition:opacity .22s ease}\n" +
+    ":where(button,[role=button],[role=tab]):active{opacity:.62;transition-duration:.06s}\n" +
     // Kaydedilenler kısayolu (nötr renkler, platform kimliği yok)
     "#loopout-saved{position:fixed;right:14px;bottom:calc(64px + env(safe-area-inset-bottom));" +
     "z-index:2147483000;padding:9px 14px;border:0;border-radius:18px;" +
@@ -110,6 +116,22 @@
   var always = R.alwaysHide || [];
   for (var w = 0; w < always.length; w++) {
     css += always[w] + "{display:none!important}\n";
+  }
+
+  var AV = R.avatarPreview;
+  if (AV) {
+    // Premium geçiş: arka plan yumuşakça bulanıklaşır, fotoğraf kendi yerinden yaylanarak büyür
+    css +=
+      "#lo-av{position:fixed;inset:0;z-index:2147483001;-webkit-user-select:none;user-select:none;" +
+      "background:rgba(0,0,0,0);-webkit-backdrop-filter:blur(0px);backdrop-filter:blur(0px);" +
+      "transition:background .32s ease,-webkit-backdrop-filter .32s ease,backdrop-filter .32s ease}\n" +
+      "#lo-av.on{background:rgba(0,0,0,.5);-webkit-backdrop-filter:blur(24px) saturate(1.3);" +
+      "backdrop-filter:blur(24px) saturate(1.3)}\n" +
+      "#lo-av img{position:fixed;border-radius:50%;object-fit:cover;pointer-events:none;" +
+      "box-shadow:0 0 0 rgba(0,0,0,0);transform-origin:0 0;will-change:transform;" +
+      "transition:transform .5s cubic-bezier(.2,.95,.25,1.08),box-shadow .5s ease}\n" +
+      "#lo-av.on img{box-shadow:0 28px 70px rgba(0,0,0,.45)}\n" +
+      "#lo-av.out img{transition:transform .3s cubic-bezier(.4,0,.2,1),box-shadow .3s ease}\n";
   }
 
   var style = document.createElement("style");
@@ -242,6 +264,144 @@
       location.assign(red.to);
     }
   }, true);
+
+  // iOS'ta :active durumu yalnızca sayfada bir touchstart dinleyicisi varken çalışır
+  document.addEventListener("touchstart", function () {}, { capture: true, passive: true });
+
+  /* ------------------------------------------------------------------ *
+   * 4b) Profil fotoğrafı önizlemesi — basılı tut, büyüsün; dokun, kapansın.
+   *     Sayfadaki <img> kopyalanır (aynı adres, önbellekten); yeni istek yok.
+   * ------------------------------------------------------------------ */
+  if (AV) {
+    var avTimer = null, avStart = null, avSuppress = false, avOpen = null;
+
+    function avClose() {
+      var o = avOpen; if (!o) return;
+      avOpen = null;
+      o.el.className = "out";
+      o.img.style.transform = "translate(" + o.from.x + "px," + o.from.y + "px) scale(1)";
+      setTimeout(function () { if (o.el.parentNode) o.el.parentNode.removeChild(o.el); }, 320);
+    }
+
+    function avShow(src) {
+      var r = src.getBoundingClientRect();           // yalnızca basılı tutulunca, bir kez
+      if (!r.width) return;
+      var vw = window.innerWidth, vh = window.innerHeight;
+      var size = Math.min(vw * 0.78, 340);
+      var k = size / r.width;
+      var tx = (vw - size) / 2, ty = (vh - size) / 2;
+
+      var el = document.createElement("div");
+      el.id = "lo-av";
+      var img = src.cloneNode(false);
+      img.removeAttribute("srcset"); img.removeAttribute("sizes");
+      img.src = src.currentSrc || src.src;
+      img.alt = "";
+      img.style.left = "0px"; img.style.top = "0px";
+      img.style.width = r.width + "px"; img.style.height = r.height + "px";
+      img.style.transform = "translate(" + r.left + "px," + r.top + "px) scale(1)";
+      el.appendChild(img);
+      root.appendChild(el);
+      avOpen = { el: el, img: img, from: { x: r.left, y: r.top } };
+
+      el.addEventListener("click", function (e) { e.preventDefault(); e.stopPropagation(); avClose(); });
+      el.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+
+      // Bir sonraki karede hedefe yaylan
+      requestAnimationFrame(function () {
+        requestAnimationFrame(function () {
+          el.className = "on";
+          img.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + k + ")";
+        });
+      });
+      haptic();
+    }
+
+    function avCancel() { if (avTimer) { clearTimeout(avTimer); avTimer = null; } }
+
+    document.addEventListener("touchstart", function (e) {
+      if (avOpen || currentPage !== AV.page || e.touches.length !== 1) return;
+      var t = e.target, img = t && closest(t, AV.image);
+      if (!img && t && closest(t, "header")) {
+        // Fotoğrafın üstünde hikâye halkası gibi bir katman olabilir: yakın kapsayıcıda ara
+        var box = t.parentElement;
+        var cand = box && box.querySelector ? box.querySelector("img") : null;
+        try { if (cand && cand.matches(AV.image)) img = cand; } catch (_) {}
+      }
+      if (!img || img.tagName !== "IMG") return;
+      avStart = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      avCancel();
+      avTimer = setTimeout(function () { avTimer = null; avSuppress = true; avShow(img); }, AV.holdMs || 300);
+    }, { capture: true, passive: true });
+
+    document.addEventListener("touchmove", function (e) {
+      if (!avTimer || !avStart) return;
+      var p = e.touches[0];
+      if (Math.abs(p.clientX - avStart.x) > 10 || Math.abs(p.clientY - avStart.y) > 10) avCancel();
+    }, { capture: true, passive: true });
+
+    document.addEventListener("touchend", function (e) {
+      avCancel();
+      if (avSuppress) { e.preventDefault(); }       // parmağı kaldırmak hikâyeyi açmasın
+    }, { capture: true, passive: false });
+    document.addEventListener("touchcancel", avCancel, true);
+
+    // Basılı tutmanın ardından gelen tıklamayı sitenin görmesini engelle
+    window.addEventListener("click", function (e) {
+      if (!avSuppress) return;
+      avSuppress = false;
+      if (avOpen && e.target && closest(e.target, "#lo-av")) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+    }, true);
+
+    window.addEventListener("popstate", avClose);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 4c) Yatay kaydırma kısayolları (ana sayfa ↔ mesajlar)
+   *     Pasif dinleyiciler: sayfanın kendi kaydırmasını hiç bekletmez.
+   * ------------------------------------------------------------------ */
+  var SW = compile(R.swipeNav || [], "fromPath");
+  if (SW.length) {
+    var sw = null;
+    function inside(t, list) {
+      for (var i = 0; i < list.length; i++) if (closest(t, list[i])) return true;
+      return false;
+    }
+    document.addEventListener("touchstart", function (e) {
+      sw = null;
+      if (e.touches.length !== 1 || (typeof avOpen !== "undefined" && avOpen)) return;
+      var p = location.pathname, x = e.touches[0].clientX, vw = window.innerWidth;
+      var cands = [];
+      for (var i = 0; i < SW.length; i++) {
+        var r = SW[i].rule;
+        if (!SW[i].re.test(p)) continue;
+        // Sol kenar sistemin "geri" hareketine ait; ona karışma
+        if (r.direction === "right" && x < 24) continue;
+        if (inside(e.target, r.ignoreInside || [])) continue;
+        cands.push(r);
+      }
+      if (cands.length) sw = { x: x, y: e.touches[0].clientY, t: Date.now(), cands: cands, vw: vw };
+    }, { capture: true, passive: true });
+
+    document.addEventListener("touchend", function (e) {
+      var s0 = sw; sw = null;
+      if (!s0) return;
+      var c = e.changedTouches && e.changedTouches[0]; if (!c) return;
+      var dx = c.clientX - s0.x, dy = c.clientY - s0.y, dt = Date.now() - s0.t;
+      if (dt > 700 || Math.abs(dx) < Math.max(70, s0.vw * 0.18) || Math.abs(dy) > Math.abs(dx) * 0.45) return;
+      var dir = dx < 0 ? "left" : "right";
+      for (var i = 0; i < s0.cands.length; i++) {
+        var r = s0.cands[i];
+        if (r.direction !== dir) continue;
+        haptic();
+        var el = q(r.via);
+        if (el) el.click(); else location.assign(r.to);
+        return;
+      }
+    }, { capture: true, passive: true });
+    document.addEventListener("touchcancel", function () { sw = null; }, true);
+  }
 
   /* ------------------------------------------------------------------ *
    * 5) Video bitince otomatik sonraki videoyu iptal et
